@@ -1,16 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 /* -----------------------------------
    RESET & THEME
 ----------------------------------- */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { font-family: "Poppins", sans-serif; background: #f7f7f9; color: #222; line-height: 1.6; }
+body { font-family: "Plus Jakarta Sans", sans-serif; background: var(--bg); color: var(--dark); line-height: 1.6; }
 
 /* VARIABLES */
 :root{
-  --primary: #4c7cf6;
-  --primary-dark: #335fd1;
-  --bg: #f7f7f9;
-  --card: #fff;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --dark: #0B1220;
+  --accent: #93C5FD;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #0B1220;
   --muted: #6b7280;
   --radius: 12px;
   --shadow-sm: 0 4px 18px rgba(0,0,0,0.06);
@@ -32,8 +37,11 @@ body { font-family: "Poppins", sans-serif; background: #f7f7f9; color: #222; lin
 .header-inner { display:flex; align-items:center; justify-content:space-between; }
 .logo img { height: 36px; margin-right: 0.5rem; }
 .logo { display:flex; align-items:center; font-weight:600; font-size:1.1rem; color:var(--text); text-decoration:none; }
-.nav .nav-link { margin-left: 1rem; text-decoration:none; color:#555; font-weight:500; }
-.nav .nav-link:hover, .nav .nav-link.active { color:#000; }
+.brand-name { display:inline-flex; gap:0.22em; font-weight:700; }
+.brand-uni { color:var(--dark); }
+.brand-summarizer { color:var(--primary); }
+.nav .nav-link { margin-left: 1rem; text-decoration:none; color:var(--muted); font-weight:500; }
+.nav .nav-link:hover, .nav .nav-link.active { color:var(--primary); }
 
 /* -----------------------------------
    CARD
@@ -44,7 +52,7 @@ body { font-family: "Poppins", sans-serif; background: #f7f7f9; color: #222; lin
    BUTTONS
 ----------------------------------- */
 .btn { display:inline-block; background:var(--primary); color:#fff; padding:0.7rem 1.2rem; border-radius:10px; border:none; cursor:pointer; font-weight:600; }
-.btn:hover { background:var(--primary-dark); transform: translateY(-2px); }
+.btn:hover { background:var(--primary-dark); transform: translateY(-2px); color:#fff; }
 .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
 .muted { color: var(--muted); font-size:0.95rem; }
 
@@ -68,19 +76,18 @@ body { font-family: "Poppins", sans-serif; background: #f7f7f9; color: #222; lin
   padding: 28px; border-radius: 12px; background: #fff;
   text-align:center; transition: all .15s ease;
 }
-.upload-area:focus { outline:none; box-shadow: 0 6px 24px rgba(52,84,255,0.08); border-color:var(--primary); }
-.upload-area.drag-over { border-color:var(--primary); box-shadow: 0 10px 32px rgba(52,84,255,0.08); }
+.upload-area:focus { outline:none; box-shadow: 0 6px 24px rgba(147,197,253,0.32); border-color:var(--accent); }
+.upload-area.drag-over { border-color:var(--accent); box-shadow: 0 10px 32px rgba(147,197,253,0.32); }
 
 .textarea { width:100%; min-height:140px; padding:1rem; border-radius:10px; border:1px solid #e6e6e6; }
 
 /* Compact single-line input used on auth forms to avoid large textareas */
 .form-input { width:100%; padding:0.65rem 0.9rem; border-radius:8px; border:1px solid #e6e6e6; font-size:1rem; height:44px; }
 
-/* AUTH TOPBAR (black strip used on login/register) */
-.auth-topbar { background:#0f1724; color:#fff; padding:12px 0; }
+/* AUTH TOPBAR */
+.auth-topbar { background:var(--card); border-bottom:1px solid #e2e8f0; color:var(--dark); padding:12px 0; }
 .auth-topbar .header-inner { display:flex; align-items:center; justify-content:flex-start; gap:12px; }
 .auth-topbar .logo img { height:28px; }
-.auth-topbar .logo span { color:#fff; font-weight:700; }
 
 /* -----------------------------------
    RESULTS
@@ -108,7 +115,7 @@ body { font-family: "Poppins", sans-serif; background: #f7f7f9; color: #222; lin
 }
 
 .flashcard:focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -175,13 +182,12 @@ body { font-family: "Poppins", sans-serif; background: #f7f7f9; color: #222; lin
    DASHBOARD
 ----------------------------------- */
 .wrapper { display:flex; min-height:100vh; }
-.sidebar { background:#0f1724; color:#fff; width:240px; padding:2rem 1rem; }
+.sidebar { background:var(--bg); color:var(--dark); width:240px; padding:2rem 1rem; border-right:1px solid #e2e8f0; }
 .sidebar-logo { width:55px; margin-bottom:1rem; }
 .logo-area h2 { font-size:1.3rem; margin-bottom:1.2rem; }
-.logo-area span { color:#9ca3af; }
 
-.nav-links a { display:block; padding:0.75rem 0.9rem; color:#d1d5db; text-decoration:none; border-radius:8px; margin-bottom:0.4rem; }
-.nav-links a:hover, .nav-links a.active { background:#111827; color:#fff; }
+.nav-links a { display:block; padding:0.75rem 0.9rem; color:var(--dark); text-decoration:none; border-radius:8px; margin-bottom:0.4rem; }
+.nav-links a:hover, .nav-links a.active { background:#DBEAFE; color:var(--primary); }
 
 .main-content { flex:1; padding:2rem; }
 .top-bar { display:flex; align-items:center; justify-content:space-between; }
