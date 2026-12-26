@@ -3,7 +3,7 @@
    - Exposes promise-based functions for frontend features
 */
 (function (window) {
-  const API_BASE = window.API_BASE || "https://unisummarizer-backend.onrender.com/api";
+  const API_BASE = "http://localhost:5000/api";
 
   function getAuthToken() {
     return localStorage.getItem("authToken") || null;
@@ -25,6 +25,11 @@
     else body = await res.text();
 
     if (!res.ok) {
+      // expired or invalid token: send the user back to login
+      if (res.status === 401 && token && !path.startsWith("/auth/")) {
+        localStorage.removeItem("authToken");
+        window.location.href = "login.html";
+      }
       const err = (body && body.error) || body || res.statusText || "API error";
       const e = new Error(err);
       e.status = res.status;

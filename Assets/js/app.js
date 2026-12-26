@@ -1,14 +1,19 @@
 /* ===========================
    CONFIG
 =========================== */
-const API_BASE = "https://unisummarizer-backend.onrender.com/api";   
-// const API_BASE = "http://localhost:5000/api";
+// const API_BASE = "https://unisummarizer-backend.onrender.com/api";   
+const API_BASE = "http://localhost:5000/api";
 // const API_BASE = "https://unisummarizer-backend-rodo.onrender.com/api";
 
 /* ===========================
    HELPERS
 =========================== */
 const qs = (s) => document.querySelector(s);
+
+// Escape anything from the server or AI before it goes into innerHTML
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const authHeaders = () => (getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {});
 
 function showToast(msg, error = false) {
   const t = document.createElement("div");
@@ -47,11 +52,15 @@ function showLoader(show = true) {
     l.innerHTML = `
       <div class="us-loader-box">
         <div class="spinner"></div>
-        <p>Processing...</p>
+        <p>${qs("#file-input") ? "Processing your notes…" : "Just a moment…"}</p>
       </div>`;
     document.body.appendChild(l);
   }
-  if (!show && l) l.remove();
+  if (!show) {
+    l?.remove();
+    // loading finished: stop any placeholders still shimmering
+    document.querySelectorAll(".skeleton").forEach((el) => el.classList.replace("skeleton", "sk-done"));
+  }
 }
 
 /* ===========================
@@ -77,9 +86,10 @@ async function initUploadPage() {
     try {
       const res = await fetch(`${API_BASE}/upload`, {
         method: "POST",
-        body: fd
+        headers: authHeaders(),
+      body: fd
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({ error: "Server unavailable. Try again in a minute." }));
       if (!res.ok) throw new Error(data.error || "Upload failed");
 
       window.location.href = `result.html?id=${data.id}`;
@@ -101,10 +111,10 @@ async function initUploadPage() {
     try {
       const res = await fetch(`${API_BASE}/text`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders() },
         body: JSON.stringify({ text })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({ error: "Server unavailable. Try again in a minute." }));
       if (!res.ok) throw new Error(data.error || "AI failed");
 
       window.location.href = `result.html?id=${data.id}`;
@@ -124,14 +134,13 @@ async function initResultPage() {
 
   showLoader(true);
   try {
-    const res = await fetch(`${API_BASE}/result/${id}`);
-    const data = await res.json();
+    const res = await fetch(`${API_BASE}/result/${encodeURIComponent(id)}`, { headers: authHeaders() });
+    const data = await res.json().catch(() => ({ error: "Server unavailable. Try again in a minute." }));
 
     if (!res.ok) throw new Error("Result not found");
 
     // ✅ STORE DATA GLOBALLY
     window.resultData = data;
-    console.log("🔥 RESULT DATA:", data);
 
     /* ---------- SUMMARY ---------- */
     qs("#summary-output").textContent = data.summary || "No summary";
@@ -156,8 +165,8 @@ flashBox.innerHTML = "";
 
   card.innerHTML = `
     <div class="flashcard-inner">
-      <div class="flashcard-front">${f.question}</div>
-      <div class="flashcard-back">${f.answer}</div>
+      <div class="flashcard-front">${esc(f.question)}</div>
+      <div class="flashcard-back">${esc(f.answer)}</div>
     </div>
   `;
 
@@ -200,12 +209,15 @@ mcqBox.innerHTML = "";
     correctIndex = q.options.indexOf(q.answer);
   }
 
-  console.log("Resolved correct index:", correctIndex);
 
   q.options.forEach((opt, idx) => {
     const btn = document.createElement("div");
     btn.className = "mcq-option";
     btn.textContent = opt;
+    btn.tabIndex = 0;
+    btn.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); btn.click(); }
+    };
 
     btn.onclick = () => {
       if (locked) return;
@@ -268,7 +280,7 @@ async function initDashboard() {
       div.className = "recent-item";
       div.innerHTML = `
         <div>
-          <strong>${f.title || "Untitled"}</strong>
+          <strong>${esc(f.title || "Untitled")}</strong>
           <p class="muted">${new Date(f.createdAt).toLocaleString()}</p>
         </div>
 
@@ -297,12 +309,7 @@ async function initDashboard() {
           showToast("Deleted successfully");
           // remove from DOM
           div.remove();
-          // refresh stats
-          const ns = await window.api.getStats();
-          stats.querySelectorAll(".stat-card").forEach((c, i) => {
-            // re-render basic values
-          });
-          // simple approach: re-run initDashboard to refresh
+          // reload stats and list
           await initDashboard();
         } catch (e) {
           showToast(e.message || "Delete failed", true);
@@ -327,28 +334,28 @@ function openSummaryModal(data) {
 
   modal.innerHTML = `
     <div class="summary-modal-content">
-      <h2>${data.title || 'Summary'}</h2>
+      <h2>${esc(data.title || 'Summary')}</h2>
       <p class="muted">${new Date(data.createdAt).toLocaleString()}</p>
 
       <h3>Summary</h3>
-      <p>${data.summary || ''}</p>
+      <p>${esc(data.summary)}</p>
 
       <h3>Key Points</h3>
       <ul>
-        ${(data.keyPoints || []).map(p => `<li>${p}</li>`).join('')}
+        ${(data.keyPoints || []).map(p => `<li>${esc(p)}</li>`).join('')}
       </ul>
 
       <h3>Flashcards</h3>
       <div class="modal-flashcards">
         ${(data.flashcards || []).map(card => `
-          <div class="modal-flashcard"><strong>Q:</strong> ${card.question}<br><strong>A:</strong> ${card.answer}</div>
+          <div class="modal-flashcard"><strong>Q:</strong> ${esc(card.question)}<br><strong>A:</strong> ${esc(card.answer)}</div>
         `).join('')}
       </div>
 
       <h3>MCQs</h3>
       <div class="modal-mcqs">
         ${(data.mcqs || []).map(mc => `
-          <div class="mcq"><h4>${mc.question}</h4>${(mc.options||[]).map(opt=>`<div class="mcq-option">${opt}</div>`).join('')}</div>
+          <div class="mcq"><h4>${esc(mc.question)}</h4>${(mc.options||[]).map(opt=>`<div class="mcq-option">${esc(opt)}</div>`).join('')}</div>
         `).join('')}
       </div>
 
