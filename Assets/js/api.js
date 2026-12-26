@@ -3,7 +3,6 @@
    - Exposes promise-based functions for frontend features
 */
 (function (window) {
-  const API_BASE = "http://localhost:5000/api";
 
   function getAuthToken() {
     return localStorage.getItem("authToken") || null;

@@ -23,7 +23,7 @@ a{color:var(--primary)}
 .card:nth-child(2),.result-box:nth-child(2){animation-delay:.08s}.card:nth-child(3),.result-box:nth-child(3){animation-delay:.16s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 /* nav */
-.header,.auth-topbar{position:sticky;top:10px;z-index:50;width:min(1100px,94%);margin:10px auto 0;border-radius:var(--radius);padding:.65rem 0;transition:background .25s,box-shadow .25s}
+.header,.auth-topbar{position:static;z-index:50;width:100%;margin:0;border-radius:0;padding:.65rem 0;transition:background .25s,box-shadow .25s}
 .scrolled{background:rgba(255,255,255,.88);box-shadow:0 12px 30px rgba(11,18,32,.14)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .logo{display:flex;align-items:center;text-decoration:none;color:var(--dark);font-weight:700;font-size:1.1rem}
@@ -117,5 +117,5 @@ input[type=file]{max-width:100%}
 .nav-links a{flex:1;min-width:0;flex-direction:column;gap:2px;margin:0;padding:.4rem 0;font-size:.68rem;text-align:center}
 .nav-links .ico{margin:0;width:20px;height:20px}
 .page-dashboard .us-toast,.page-flashcards .us-toast,.page-mcqs .us-toast{bottom:90px}}
-@media(max-width:420px){.logo .brand-name{font-size:.95rem}.nav-link{padding:.45rem}.nav-link .ico{margin:0 .25em 0 0}.hero-actions .btn{width:100%}}
+@media(max-width:420px){.header .header-inner{flex-wrap:wrap;justify-content:center}.header .nav{width:100%;justify-content:center}.logo .brand-name{font-size:.95rem}.nav-link{padding:.45rem}.nav-link .ico{margin:0 .25em 0 0}.header .nav-link{font-size:.8rem;padding:.35rem .4rem}.hero-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@view-transition{navigation:none}}
